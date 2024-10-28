@@ -7,16 +7,22 @@ description = "Music player controllerd by RFID tags"
 readme = "README.md"
 license = "MIT"
 
+[features]
+#default = ["all"]
+#serialport = ["dep:serialport", "pn532?/serialport"]
+#all = ["evdev", "pn532", "serialport", "bluetooth", "rppal"]
+
 [dependencies]
 anyhow = { version = "1.0" }
-libc = "^0.2.97"
-nix = "^0.20.0"
-#bluer = { version = "0.17.3", features = ["bluetoothd", "id", "l2cap"] }
 clap = { version = "4.5.20", features = ["derive"] }
-rodio = { version = "0.19.0", default-features = false, features = ["flac", "mp3", "vorbis"] }
-evdev = { version = "0.11.4" } # TODO put evdev under a feature flag
-pn532 = { version = "0.4.0", features = ["std", "serialport"] }
-serialport = { version = "4.6.0" }
-rppal = "0.19.0" # TODO put rpi-related things under a feature flag
 toml = { version = "0.8.19" }
 serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.41.0", features = ["full"] }
+tokio-stream = { version = "0.1.16" }
+rodio = { version = "0.19.0", default-features = false, features = ["flac", "mp3", "vorbis"] }
+
+bluer = { version = "0.17.3", features = ["bluetoothd", "id", "l2cap"], optional = true }
+evdev = { version = "0.11.4", features = ["tokio"] }#, optional = true }
+pn532 = { version = "0.4.0", features = ["std"] }#, optional = true }
+serialport = { version = "4.6.0" }#, optional = true }
+rppal = { version = "0.19.0", optional = true }

@@ -1,20 +1,15 @@
 use anyhow::Result;
-use rodio::{ Decoder, OutputStream, Sink };
+use rodio::{Decoder, OutputStream, Sink};
 use std::fs::{File, read_dir};
 use std::io::BufReader;
 use std::time::Duration;
 use std::path::Path;
-use evdev::{Device, EventType, InputEventKind, Key};
-use pn532::{Pn532, requests::SAMMode, Request, requests::BorrowedRequest};
-use pn532::serialport::SerialPortInterface;
+
+use crate::input::{Input, Kid};
 
 mod cli;
 mod config;
-// mod input;
-
-const DIGITS: [Key; 10] = [
-  Key::KEY_0, Key::KEY_1, Key::KEY_2, Key::KEY_3, Key::KEY_4, Key::KEY_5, Key::KEY_6, Key::KEY_7, Key::KEY_8, Key::KEY_9
-];
+mod input;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -27,56 +22,26 @@ async fn main() -> Result<()> {
   let (_stream, stream_handle) = OutputStream::try_default().unwrap();
   let sink = Sink::try_new(&stream_handle).unwrap();
 
-  // evdev futures attempt
-  let input= Device::open("/dev/input/event3")?;
-  let mut stream = input.into_event_stream()?;
-  // let mut input = input::Evdev::open(Path::new("/dev/input/event3"))?;
-
-  // pn532 tokio attempt
-  let serial = serialport::new("/dev/ttyS30", 115200)
-    .timeout(Duration::from_millis(10))
-    .open()?;
-  let interface = SerialPortInterface { port: serial };
-  let mut rfid: pn532::Pn532<SerialPortInterface, (), 128> = pn532::Pn532::new_async(interface);
-  // required for serial
-  rfid.interface.send_wakeup_message().unwrap();
-  let _ = rfid.process_async(&Request::sam_configuration(SAMMode::Normal, false), 0).await;
-
-  println!("starting async(?) loop");
-
+  let mut input = input::Evdev::open(Path::new("/dev/input/event3"))?;
+  let mut reader = input::Pn532Serial::open("/dev/ttyS31", Duration::from_millis(50)).await?;
 
   tokio::join!(
     async {
-      while let Ok(ev) = stream.next_event().await {
-        let _ = handle_event(&config, &sink, 0);
+      while let Ok(kid) = input.next().await {
+        let _ = handle_event(&config, &sink, kid);
       }
     },
     async {
-      while let Ok(uid) = rfid.process_async(&Request::INLIST_ONE_ISO_A_TARGET, 16).await {
-        let _ = handle_event(&config, &sink, u128::from_ne_bytes(uid.try_into().unwrap()));
+      while let Ok(kid) = reader.next().await {
+        let _ = handle_event(&config, &sink, kid);
       }
     },
   );
 
-  println!("hihi past async loop");
-
-  // Forever handle input events
-  //let mut input = input::evdev::open(&args.input_device)?;
-  /*
-  let mut input = input::pn532serial::open("/dev/ttyUSB0", Duration::from_millis(500), Duration::from_millis(50), Duration::from_millis(1000))?;
-  loop {
-    if let Ok(uid) = input::pn532serial::read(&mut input) {
-      println!("Got uid: {}", uid);
-      if uid == 0 { continue; }
-
-    }
-  }
-  */
-
   return Ok(());
 }
 
-fn handle_event(config: &config::Config, sink: &Sink, kid: u128) -> Result<()> {
+fn handle_event(config: &config::Config, sink: &Sink, kid: Kid) -> Result<()> {
   println!("event kid {}", kid);
   if kid == 0 { return Ok(()); }
   if let Ok(mut album_it) = read_dir(&config.music_path) {

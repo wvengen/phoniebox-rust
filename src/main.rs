@@ -5,13 +5,12 @@ use std::io::BufReader;
 use std::time::Duration;
 use std::path::Path;
 use evdev::{Device, EventType, InputEventKind, Key};
-use tokio_stream::StreamExt;
+use pn532::{Pn532, requests::SAMMode, Request, requests::BorrowedRequest};
+use pn532::serialport::SerialPortInterface;
+
 mod cli;
 mod config;
-mod input;
-
-use pn532::{requests::SAMMode, Request};
-use pn532::serialport::SerialPortInterface;
+// mod input;
 
 const DIGITS: [Key; 10] = [
   Key::KEY_0, Key::KEY_1, Key::KEY_2, Key::KEY_3, Key::KEY_4, Key::KEY_5, Key::KEY_6, Key::KEY_7, Key::KEY_8, Key::KEY_9
@@ -28,33 +27,34 @@ async fn main() -> Result<()> {
   let (_stream, stream_handle) = OutputStream::try_default().unwrap();
   let sink = Sink::try_new(&stream_handle).unwrap();
 
-  // evdev tokio attempt
-  // let input= Device::open("/dev/input/event3")?;
-  // let mut stream = input.into_event_stream()?;
-  let mut input = input::Evdev::open(Path::new("/dev/input/event3"))?;
+  // evdev futures attempt
+  let input= Device::open("/dev/input/event3")?;
+  let mut stream = input.into_event_stream()?;
+  // let mut input = input::Evdev::open(Path::new("/dev/input/event3"))?;
 
   // pn532 tokio attempt
-  // let serial = serialport::new("/dev/ttyS30", 115200)
-  //   .timeout(Duration::from_millis(10))
-  //   .open()?;
-  // let interface = SerialPortInterface { port: serial };
-  // let mut rfid: pn532::Pn532<SerialPortInterface, (), 128> = pn532::Pn532::new_async(interface);
+  let serial = serialport::new("/dev/ttyS30", 115200)
+    .timeout(Duration::from_millis(10))
+    .open()?;
+  let interface = SerialPortInterface { port: serial };
+  let mut rfid: pn532::Pn532<SerialPortInterface, (), 128> = pn532::Pn532::new_async(interface);
   // required for serial
-  // rfid.interface.send_wakeup_message().unwrap();
-  // let _ = rfid.process_async(&Request::sam_configuration(SAMMode::Normal, false), 0).await;
+  rfid.interface.send_wakeup_message().unwrap();
+  let _ = rfid.process_async(&Request::sam_configuration(SAMMode::Normal, false), 0).await;
 
   println!("starting async(?) loop");
 
+
   tokio::join!(
     async {
-      while let Some(Ok(kid)) = input.next().await {
-        let _ = handle_event(&config, &sink, kid); // TODO handle error
+      while let Ok(ev) = stream.next_event().await {
+        let _ = handle_event(&config, &sink, 0);
       }
     },
     async {
-      // while let ok(uid) = rfid.process_async(&request::inlist_one_iso_a_target, 16).await {
-      //   handle_event(&config, &sink, u128::from_ne_bytes(uid.try_into().unwrap()))
-      // }
+      while let Ok(uid) = rfid.process_async(&Request::INLIST_ONE_ISO_A_TARGET, 16).await {
+        let _ = handle_event(&config, &sink, u128::from_ne_bytes(uid.try_into().unwrap()));
+      }
     },
   );
 

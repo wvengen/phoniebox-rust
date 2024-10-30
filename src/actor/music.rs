@@ -5,6 +5,7 @@ use std::{fs::{read_dir, File}, io::BufReader, path::PathBuf};
 use crate::config;
 
 pub struct Music {
+  _stream: OutputStream,
   sink: Sink,
   path: PathBuf,
 }
@@ -13,7 +14,7 @@ impl Music {
   pub fn open(config: &config::Media) -> Self {
     let (_stream, stream_handle) = OutputStream::try_default().unwrap();
     let sink = Sink::try_new(&stream_handle).unwrap();
-    return Self { sink, path: config.path.clone() };
+    return Self { sink, _stream, path: config.path.clone() };
   }
 
   pub fn perform(&mut self, action: &config::Action) -> Result<bool> {

@@ -8,9 +8,9 @@ readme = "README.md"
 license = "MIT"
 
 [features]
-#default = ["all"]
-#serialport = ["dep:serialport", "pn532?/serialport"]
-#all = ["evdev", "pn532", "serialport", "bluetooth", "rppal"]
+default = ["all"]
+serialport = ["dep:serialport", "pn532?/serialport"]
+all = ["evdev", "pn532", "serialport", "bluer", "rppal"]
 
 [dependencies]
 anyhow = { version = "1.0" }
@@ -24,7 +24,7 @@ rodio = { version = "0.19.0", default-features = false, features = ["flac", "mp3
 hex = { version = "0.4.3" }
 
 bluer = { version = "0.17.3", features = ["bluetoothd", "id", "l2cap"], optional = true }
-evdev = { version = "0.11.4", features = ["tokio"] }#, optional = true }
-pn532 = { version = "0.4.0", features = ["std"] }#, optional = true }
-serialport = { version = "4.6.0" }#, optional = true }
+evdev = { version = "0.11.4", features = ["tokio"], optional = true }
+pn532 = { version = "0.4.0", features = ["std"], optional = true }
+serialport = { version = "4.6.0", optional = true }
 rppal = { version = "0.19.0", optional = true }

@@ -5,14 +5,18 @@ use crate::input::Pn532Serial;
 use crate::config;
 
 pub enum InputKind {
+  #[cfg(feature = "evdev")]
   Evdev(Evdev),
+  #[cfg(feature = "pn532")]
   Pn532Serial(Pn532Serial)
 }
 
 impl InputKind {
   pub async fn open(name: &str, config: &config::Input) -> Result<Self> {
     match name {
+      #[cfg(feature = "evdev")]
       "evdev" => Ok(InputKind::Evdev(Evdev::open(config)?)),
+      #[cfg(feature = "pn532")]
       "pn532serial" => Ok(InputKind::Pn532Serial(Pn532Serial::open(config).await?)),
       _ => Err(anyhow!("unknown input kind")) // TODO proper error
     }

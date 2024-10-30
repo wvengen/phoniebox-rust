@@ -3,8 +3,6 @@ use futures::stream::FuturesUnordered;
 use rodio::{Decoder, OutputStream, Sink};
 use std::fs::{File, read_dir};
 use std::io::BufReader;
-use std::time::Duration;
-use std::path::Path;
 use futures::StreamExt;
 
 use crate::input::{Input, InputKind, Kid};
@@ -24,44 +22,19 @@ async fn main() -> Result<()> {
   let (_stream, stream_handle) = OutputStream::try_default().unwrap();
   let sink = Sink::try_new(&stream_handle).unwrap();
 
-  let mut input = input::Evdev::open(Path::new("/dev/input/event3"))?;
-  let mut reader = input::Pn532Serial::open("/dev/ttyS31", Duration::from_millis(50)).await?;
-
-  // inputs.push(InputKind::Evdev(Evdev::open(Path::new("/dev/input/event3"))?));
-  // inputs.push(InputKind::Pn532Serial(Pn532Serial::open("/dev/ttyS31", Duration::from_millis(50)).await?));
-
-  // let mut futures = vec![
-  //   input.next(),
-  //   reader.next()
-  // ];
-
-  // let mut set = JoinSet::new();
-  // for fut in futures {
-  //   set.spawn(fut);
-  // }
-
-  // let tasks = inputs.iter_mut().map(|i|tokio::spawn(async move { i.next().await })).collect::<futures::stream::FuturesUnordered<_>>();
-
-  // let mut kinput = InputKind::Evdev(input);
-  // let mut kreader = InputKind::Pn532Serial(reader);
-  // let mut tasks = FuturesUnordered::new();
-  //
-  // tasks.push(kinput.next());
-  // tasks.push(kreader.next());
-
   let mut inputs: Vec<InputKind> = vec![
-    InputKind::Evdev(input),
-    InputKind::Pn532Serial(reader)
+    InputKind::open("evdev", "/dev/input/event3").await?,
+    InputKind::open("pn532serial", "/dev/ttyS31").await?,
   ];
 
   loop {
+    // I could not get the pn532 to work with streams, now using a custom Input trait,
+    // and the unfortunate need to call next on all inputs after each event.
     let mut tasks: FuturesUnordered<_> = inputs.iter_mut().map(|i| { i.next() }).collect();
     while let Some(Ok(kid)) = tasks.next().await {
       let _ = handle_event(&config, &sink, kid);
     }
   }
-
-  return Ok(());
 }
 
 fn handle_event(config: &config::Config, sink: &Sink, kid: Kid) -> Result<()> {
@@ -82,7 +55,3 @@ fn handle_event(config: &config::Config, sink: &Sink, kid: Kid) -> Result<()> {
   }
   return Ok(());
 }
-
-/*
- * https://betterprogramming.pub/futuresunordered-an-efficient-way-to-manage-multiple-futures-in-rust-a24520abc3f6
- */

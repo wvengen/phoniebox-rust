@@ -28,7 +28,7 @@ impl Evdev {
 
 impl Input for Evdev {
   async fn next(&mut self) -> Result<Kid> {
-    let mut kid: Kid = 0;
+    let mut kid = Kid::new();
     loop {
       match self.stream.next_event().await {
         Ok(ev) => {
@@ -39,7 +39,7 @@ impl Input for Evdev {
               }
               InputEventKind::Key(key) => {
                 if let Some(digit) = DIGITS.iter().position(|&k| k == key) {
-                  kid = kid * 10 + (digit as u128);
+                  kid.push(char::from_digit(digit as u32, 10).unwrap());
                 }
               }
               _ => ()

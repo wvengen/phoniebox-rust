@@ -1,6 +1,6 @@
 use anyhow::Result;
 
-pub type Kid = u128;
+pub type Kid = String;
 
 pub trait Input {
   async fn next(&mut self) -> Result<Kid>;

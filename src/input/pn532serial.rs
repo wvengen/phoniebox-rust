@@ -31,10 +31,8 @@ impl Pn532Serial {
 impl Input for Pn532Serial {
   async fn next(&mut self) -> Result<Kid> {
     match self.device.process_async(&Request::INLIST_ONE_ISO_A_TARGET, 16).await {
-      Ok(uid) => {
-        return Ok(Kid::from_ne_bytes(uid.try_into().unwrap()));
-      }
-      Err(e) => { return Err(anyhow!("{:?}", e)); }
+      Ok(uid) => Ok(Kid::from(hex::encode(uid))),
+      Err(e) => Err(anyhow!("{:?}", e))
     }
   }
 }

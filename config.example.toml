@@ -19,3 +19,4 @@ path = "/dev/input/event3" # this is a keyboard, for testing
 kind = "pn532serial"
 path = "/dev/ttyS31"
 serial_timeout = 10
+

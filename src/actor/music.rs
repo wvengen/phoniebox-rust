@@ -1,0 +1,65 @@
+use anyhow::Result;
+use rodio::{Decoder, OutputStream, Sink};
+use std::{fs::{read_dir, File}, io::BufReader, path::PathBuf};
+
+use crate::config;
+
+pub struct Music {
+  sink: Sink,
+  path: PathBuf,
+}
+
+impl Music {
+  pub fn open(config: &config::Media) -> Self {
+    let (_stream, stream_handle) = OutputStream::try_default().unwrap();
+    let sink = Sink::try_new(&stream_handle).unwrap();
+    return Self { sink, path: config.path.clone() };
+  }
+
+  pub fn perform(&mut self, action: &config::Action) -> Result<bool> {
+    match action.action.as_str() {
+      "stop" => self.action_stop(),
+      "play" => self.action_play(&action),
+      _ => Ok(false)
+    }
+  }
+
+  fn action_play(&mut self, config: &config::Action) -> Result<bool> {
+    println!("music play {:?}", config.path);
+    if let Some(path) = &config.path {
+      self.sink.stop();
+      self.enqueue_path(&path)?;
+      self.sink.play();
+      return Ok(true);
+    } else {
+      // TODO error, or validate on load?
+      println!("Missing path for action with id {}", config.id);
+      return Ok(true);
+    }
+  }
+
+  fn action_stop(&mut self) -> Result<bool> {
+    println!("music stop");
+    self.sink.stop();
+    return Ok(true);
+  }
+
+  fn enqueue_path(&mut self, path: &String) -> Result<()> {
+    let fullpath = self.path.join(path);
+    if fullpath.is_dir() {
+      // enqueue all files in the directory
+      for song in read_dir(fullpath)? {
+        let song = song?;
+        println!("Enqueuing {:?}", song.path());
+        let file = BufReader::new(File::open(song.path())?);
+        self.sink.append(Decoder::new(file)?);
+      }
+    } else {
+      // enqueue single file
+      println!("Enqueuing single file {:?}", fullpath);
+      let file = BufReader::new(File::open(fullpath)?);
+      self.sink.append(Decoder::new(file)?);
+    }
+    return Ok(());
+  }
+}

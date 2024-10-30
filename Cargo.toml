@@ -19,6 +19,7 @@ toml = { version = "0.8.19" }
 serde = { version = "1.0", features = ["derive"] }
 tokio = { version = "1.41.0", features = ["full"] }
 tokio-stream = { version = "0.1.16" }
+futures = { version = "0.3.31" }
 rodio = { version = "0.19.0", default-features = false, features = ["flac", "mp3", "vorbis"] }
 
 bluer = { version = "0.17.3", features = ["bluetoothd", "id", "l2cap"], optional = true }

@@ -1128,6 +1128,7 @@ dependencies = [
  "bluer",
  "clap",
  "evdev",
+ "futures",
  "pn532",
  "rodio",
  "rppal",

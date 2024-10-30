@@ -30,7 +30,7 @@ async fn main() -> Result<()> {
     let mut tasks: FuturesUnordered<_> = inputs.iter_mut().map(|i| { i.next() }).collect();
     while let Some(Ok(kid)) = tasks.next().await {
       println!("event kid {}", kid);
-      if kid.is_empty() { return Ok(()); }
+      if kid.is_empty() { continue; }
 
       // locate kid in actions
       if let Some(action) = config.actions.actions.iter().find(|action| { action.id == kid }) {

@@ -1,0 +1,21 @@
+#
+# Phoniebox Rust configuration example
+#
+
+# Where the music can be found.
+[media]
+path = "music"
+
+# Input devices.
+# Each input gets its own section, you can pick the name after "input." here.
+
+# Input device, this could be a barcode scanner.
+[input.keyboard]
+kind = "evdev"
+path = "/dev/input/event3" # this is a keyboard, for testing
+
+# RFID
+[input.reader]
+kind = "pn532serial"
+path = "/dev/ttyS31"
+serial_timeout = 10

@@ -3,6 +3,7 @@ use pn532::{Pn532, requests::SAMMode, Request};
 use pn532::serialport::SerialPortInterface;
 use std::time::Duration;
 
+use crate::config;
 use crate::input::{Input, Kid};
 
 pub struct Pn532Serial {
@@ -10,9 +11,10 @@ pub struct Pn532Serial {
 }
 
 impl Pn532Serial {
-  pub async fn open(path: &str, serial_timeout: Duration) -> Result<Self> {
-    let serial = serialport::new(path, 115200)
-      .timeout(serial_timeout)
+  pub async fn open(config: &config::Input) -> Result<Self> {
+    let timeout = config.serial_timeout.unwrap_or(50);
+    let serial = serialport::new(&config.path, 115200)
+      .timeout(Duration::from_millis(timeout))
       .open()?;
     let interface = SerialPortInterface { port: serial };
     let mut device = pn532::Pn532::new_async(interface);

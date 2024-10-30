@@ -1,7 +1,7 @@
 use anyhow::Result;
 use evdev::{Device, EventType, EventStream, InputEventKind, Key};
-use std::path::Path;
 
+use crate::config;
 use crate::input::{Input, Kid};
 
 const DIGITS: [Key; 10] = [
@@ -13,8 +13,8 @@ pub struct Evdev {
 }
 
 impl Evdev {
-  pub fn open(path: &Path) -> Result<Self> {
-    let device = Device::open(&path)?;
+  pub fn open(config: &config::Input) -> Result<Self> {
+    let device = Device::open(&config.path)?;
 
     println!(
         "Opened input device \"{}\".",

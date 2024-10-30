@@ -16,6 +16,7 @@ license = "MIT"
 anyhow = { version = "1.0" }
 clap = { version = "4.5.20", features = ["derive"] }
 toml = { version = "0.8.19" }
+indexmap = { version = "2.1.6", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
 tokio = { version = "1.41.0", features = ["rt-multi-thread", "macros"] }
 futures = { version = "0.3.31" }

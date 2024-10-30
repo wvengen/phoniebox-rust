@@ -3,13 +3,27 @@ use serde::Deserialize;
 use std::fs::read_to_string;
 use std::path::{Path, PathBuf};
 use toml;
+use indexmap::IndexMap;
 
 #[derive(Deserialize)]
-pub(crate) struct Config {
-  pub music_path: PathBuf
+pub struct Config {
+  pub media: Media,
+  pub input: IndexMap<String, Input>
 }
 
-pub(crate) fn load_config(path: &Path) -> Result<Config> {
+#[derive(Deserialize)]
+pub struct Media {
+  pub path: PathBuf
+}
+
+#[derive(Deserialize)]
+pub struct Input {
+  pub kind: String, // TODO try to use type here
+  pub path: String,
+  pub serial_timeout: Option<u64>,
+}
+
+pub fn load_config(path: &Path) -> Result<Config> {
     let text = read_to_string(path)?;
     let config: Config = toml::from_str(&text)?;
     Ok(config)

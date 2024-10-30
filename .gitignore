@@ -1,0 +1,6 @@
+# build output
+/target
+# local configuration file
+/config.toml
+# example music folder
+/music

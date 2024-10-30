@@ -2,6 +2,7 @@ use anyhow::{anyhow, Result};
 use crate::input::{Input, Kid};
 use crate::input::Evdev;
 use crate::input::Pn532Serial;
+use crate::config;
 
 pub enum InputKind {
   Evdev(Evdev),
@@ -9,10 +10,10 @@ pub enum InputKind {
 }
 
 impl InputKind {
-  pub async fn open(name: &str, path: &str) -> Result<Self> {
+  pub async fn open(name: &str, config: &config::Input) -> Result<Self> {
     match name {
-      "evdev" => Ok(InputKind::Evdev(Evdev::open(std::path::Path::new(path))?)),
-      "pn532serial" => Ok(InputKind::Pn532Serial(Pn532Serial::open(path, std::time::Duration::from_millis(10)).await?)),
+      "evdev" => Ok(InputKind::Evdev(Evdev::open(config)?)),
+      "pn532serial" => Ok(InputKind::Pn532Serial(Pn532Serial::open(config).await?)),
       _ => Err(anyhow!("unknown input kind")) // TODO proper error
     }
   }

@@ -1105,6 +1105,7 @@ dependencies = [
  "serde",
  "serialport",
  "tokio",
+ "tokio-stream",
  "toml",
 ]
 

@@ -19,6 +19,7 @@ toml = { version = "0.8.19" }
 indexmap = { version = "2.1.6", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
 tokio = { version = "1.41.0", features = ["rt-multi-thread", "macros"] }
+tokio-stream = { version = "0.1.16" }
 futures = { version = "0.3.31" }
 rodio = { version = "0.19.0", default-features = false, features = ["flac", "mp3", "vorbis"] }
 hex = { version = "0.4.3" }

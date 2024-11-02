@@ -1,5 +1,9 @@
+use std::pin::Pin;
+use std::task::{Context, Poll};
+
 use anyhow::{anyhow, Result};
-use crate::input::{Input, Kid};
+use futures::{Stream, StreamExt};
+use crate::input::Kid;
 use crate::input::Evdev;
 use crate::input::Pn532Serial;
 use crate::config;
@@ -23,11 +27,13 @@ impl InputKind {
   }
 }
 
-impl Input for InputKind {
-  async fn next(&mut self) -> anyhow::Result<Kid> {
-      match self {
-        InputKind::Evdev(input) => input.next().await,
-        InputKind::Pn532Serial(input) => input.next().await,
-      }
+impl Stream for InputKind {
+  type Item = Result<Kid>;
+
+  fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+    match self.get_mut() {
+      InputKind::Evdev(input) => input.poll_next_unpin(cx),
+      InputKind::Pn532Serial(input) => input.poll_next_unpin(cx)
+    }
   }
 }

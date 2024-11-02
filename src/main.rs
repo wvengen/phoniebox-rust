@@ -2,7 +2,7 @@ use anyhow::Result;
 use futures::stream::FuturesUnordered;
 use futures::StreamExt;
 
-use crate::input::{Input, InputKind};
+use crate::input::InputKind;
 use crate::actor::Music;
 
 mod cli;
@@ -25,22 +25,30 @@ async fn main() -> Result<()> {
 
   // main loop
   loop {
-    // I could not get the pn532 to work with streams, now using a custom Input trait,
-    // and the unfortunate need to call next on all inputs after each event.
     let mut tasks: FuturesUnordered<_> = inputs.iter_mut().map(|i| { i.next() }).collect();
-    while let Some(Ok(kid)) = tasks.next().await {
-      println!("event kid {}", kid);
-      if kid.is_empty() { continue; }
+    while let Some(event) = tasks.next().await {
+      match event {
+        Some(Ok(kid)) => {
+          println!("\nevent kid {}", kid);
+          if kid.is_empty() { continue; }
 
-      // locate kid in actions
-      if let Some(action) = config.actions.actions.iter().find(|action| { action.id == kid }) {
-        if !music.perform(action)? {
-          println!("Action with id {} found but not handled", kid);
+          // locate kid in actions
+          if let Some(action) = config.actions.actions.iter().find(|action| { action.id == kid }) {
+            if !music.perform(action)? {
+              println!("Action with id {} found but not handled", kid);
+            }
+          } else {
+            println!("Action not found for id {}", kid);
+          }
         }
-      } else {
-        println!("Action not found for id {}", kid);
+        Some(Err(e)) => {
+          println!("Input error: {}", e);
+        }
+        None => {
+          println!("Received input event none"); // unexpected?
+        }
       }
     }
-    println!("Main loop redo");
+    println!("Main loop again")
   }
 }

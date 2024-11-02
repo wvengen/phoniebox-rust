@@ -1,5 +1,5 @@
 mod input;
-pub use input::{Input, Kid};
+pub use input::Kid;
 
 #[cfg(feature = "evdev")]
 mod evdev;

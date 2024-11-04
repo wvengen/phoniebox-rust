@@ -2,14 +2,15 @@ use std::pin::Pin;
 use std::task::{Context, Poll};
 
 use anyhow::Result;
-use evdev::{Device, EventType, EventStream, InputEventKind, Key};
-use futures::{Stream, StreamExt};
+use evdev::{Device, EventSummary, EventStream, KeyCode };
+use futures::Stream;
 
 use crate::config;
 use crate::input::Kid;
 
-const DIGITS: [Key; 10] = [
-  Key::KEY_0, Key::KEY_1, Key::KEY_2, Key::KEY_3, Key::KEY_4, Key::KEY_5, Key::KEY_6, Key::KEY_7, Key::KEY_8, Key::KEY_9
+const DIGITS: [KeyCode; 16] = [
+  KeyCode::KEY_0, KeyCode::KEY_1, KeyCode::KEY_2, KeyCode::KEY_3, KeyCode::KEY_4, KeyCode::KEY_5, KeyCode::KEY_6, KeyCode::KEY_7, KeyCode::KEY_8, KeyCode::KEY_9,
+  KeyCode::KEY_A, KeyCode::KEY_B, KeyCode::KEY_C, KeyCode::KEY_D, KeyCode::KEY_E, KeyCode::KEY_F
 ];
 
 pub struct Evdev {
@@ -39,20 +40,18 @@ impl Stream for Evdev {
     match _self.stream.poll_event(cx) {
       Poll::Ready(Ok(ev)) => {
         // Only handle pressed key events.
-        if ev.event_type() == EventType::KEY && ev.value() == 1 {
-          match ev.kind() {
-            InputEventKind::Key(Key::KEY_ENTER) => {
-              let kid = _self.kid.clone();
-              _self.kid.clear();
-              return Poll::Ready(Some(Ok(kid)));
-            }
-            InputEventKind::Key(key) => {
-              if let Some(digit) = DIGITS.iter().position(|&k| k == key) {
-                _self.kid.push(char::from_digit(digit as u32, 10).unwrap());
-              }
-            }
-            _ => ()
+        match ev.destructure() {
+          EventSummary::Key(_, KeyCode::KEY_ENTER, 1) => {
+            let kid = _self.kid.clone();
+            _self.kid.clear();
+            return Poll::Ready(Some(Ok(kid)));
           }
+          EventSummary::Key(_, key, 1) => {
+            if let Some(digit) = DIGITS.iter().position(|&k| k == key) {
+              _self.kid.push(char::from_digit(digit as u32, 16).unwrap());
+            }
+          }
+          _ => ()
         }
         // poll again
         cx.waker().wake_by_ref();

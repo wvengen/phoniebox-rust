@@ -34,8 +34,10 @@ async fn main() -> Result<()> {
 
           // locate kid in actions
           if let Some(action) = config.actions.actions.iter().find(|action| { action.id == kid }) {
-            if !music.perform(action)? {
-              println!("Action with id {} found but not handled", kid);
+            match music.perform(action) {
+              Ok(true) => (),
+              Ok(false) => println!("Action with id {} found but not handled", kid),
+              Err(e) => println!("Action with id {} error: {}", kid, e)
             }
           } else {
             println!("Action not found for id {}", kid);

@@ -4,7 +4,9 @@ use std::task::{Context, Poll};
 use anyhow::{anyhow, Result};
 use futures::{Stream, StreamExt};
 use crate::input::Kid;
+#[cfg(feature = "evdev")]
 use crate::input::Evdev;
+#[cfg(feature = "pn532")]
 use crate::input::Pn532Serial;
 use crate::config;
 
@@ -32,7 +34,9 @@ impl Stream for InputKind {
 
   fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
     match self.get_mut() {
+      #[cfg(feature = "evdev")]
       InputKind::Evdev(input) => input.poll_next_unpin(cx),
+      #[cfg(feature = "pn532")]
       InputKind::Pn532Serial(input) => input.poll_next_unpin(cx)
     }
   }

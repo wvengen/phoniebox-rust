@@ -23,10 +23,13 @@ pub struct Media {
 pub struct Input {
   pub kind: String, // TODO try to use type here
   pub path: String,
+  pub rescan_delay: Option<u16>,
   #[warn(dead_code)] // only used with evdev feature
   pub grab: Option<bool>,
   #[warn(dead_code)] // only used with serialport feature
   pub serial_timeout: Option<u64>,
+  #[warn(dead_code)] // only used with olimexserial feature
+  pub scan_interval: Option<u16>,
 }
 
 #[derive(Deserialize)]

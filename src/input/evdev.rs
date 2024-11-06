@@ -38,7 +38,7 @@ impl Evdev {
       kid: Kid::new(),
       last_kid: Kid::new(),
       last_at: SystemTime::now(),
-      rescan_delay: Duration::from_millis(500) // TODO from config
+      rescan_delay: Duration::from_millis(config.rescan_delay.unwrap_or(500).into())
     });
   }
 }

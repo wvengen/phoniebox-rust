@@ -21,7 +21,7 @@ serde = { version = "1.0", features = ["derive"] }
 tokio = { version = "1.41.0", features = ["rt-multi-thread", "macros"] }
 tokio-stream = { version = "0.1.16" }
 futures = { version = "0.3.31" }
-rodio = { version = "0.19.0", default-features = false, features = ["flac", "mp3", "vorbis"] }
+rodio = { version = "0.19.0", default-features = false, features = ["symphonia-all"] }
 hex = { version = "0.4.3" }
 
 bluer = { version = "0.17.3", features = ["bluetoothd", "id", "l2cap"], optional = true }

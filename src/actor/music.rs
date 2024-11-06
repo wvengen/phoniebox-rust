@@ -66,6 +66,8 @@ impl Music {
       // enqueue all files in the directory
       for song in read_dir(fullpath)? {
         let song = song?;
+        if !song.path().is_file() { continue; }
+        if !is_music_file(&song.path())? { continue; }
         println!("Enqueuing {:?}", song.path());
         let file = BufReader::new(File::open(song.path())?);
         self.sink.append(Decoder::new(file)?);
@@ -78,4 +80,23 @@ impl Music {
     }
     return Ok(());
   }
+}
+
+// recognized extensions
+fn is_music_file(path: &PathBuf) -> Result<bool> {
+  if let Some(ext) = path.extension() {
+    if let Some(ext) = ext.to_str() {
+      match ext.to_lowercase().as_str() {
+        // note that this required rodio's symphonia-all feature
+        "aac" => return Ok(true),
+        "flac" => return Ok(true),
+        "m4a" => return Ok(true),
+        "mp3" => return Ok(true),
+        "ogg" => return Ok(true),
+        "wav" => return Ok(true),
+        _ => ()
+      }
+    }
+  }
+  Ok(false)
 }

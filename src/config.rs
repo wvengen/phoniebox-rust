@@ -23,6 +23,8 @@ pub struct Media {
 pub struct Input {
   pub kind: String, // TODO try to use type here
   pub path: String,
+  #[warn(dead_code)] // only used with evdev feature
+  pub grab: Option<bool>,
   #[warn(dead_code)] // only used with serialport feature
   pub serial_timeout: Option<u64>,
 }

@@ -64,8 +64,10 @@ impl Music {
     let fullpath = self.path.join(path);
     if fullpath.is_dir() {
       // enqueue all files in the directory
-      for song in read_dir(fullpath)? {
-        let song = song?;
+      // sorting needs extra step - stackoverflow.com/questions/40021882
+      let mut songs: Vec<_> = read_dir(fullpath)?.filter_map(Result::ok).collect();
+      songs.sort_by_key(|dir| dir.path());
+      for song in songs {
         if !song.path().is_file() { continue; }
         if !is_music_file(&song.path())? { continue; }
         println!("Enqueuing {:?}", song.path());

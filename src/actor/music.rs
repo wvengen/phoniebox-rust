@@ -1,8 +1,8 @@
 use anyhow::Result;
 use rodio::{Decoder, OutputStream, Sink};
-use std::{fs::{read_dir, File}, io::BufReader, path::PathBuf};
+use std::{fs::{read_dir, read_to_string, File}, io::BufReader, path::PathBuf};
 
-use crate::config;
+use crate::{config, input::Kid};
 
 pub struct Music {
   _stream: OutputStream,
@@ -17,12 +17,27 @@ impl Music {
     return Self { sink, _stream, path: config.path.clone() };
   }
 
+  // Perform action
   pub fn perform(&mut self, action: &config::Action) -> Result<bool> {
     match action.action.as_str() {
       "stop" => self.action_stop(),
       "play" => self.action_play(&action),
       _ => Ok(false)
     }
+  }
+
+  // Play based on file in folder
+  pub fn perform_by_kid(&mut self, kid: &Kid) -> Result<bool> {
+    for subdir in read_dir(&self.path)? {
+      let subdir= subdir?;
+      let idpath = subdir.path().join("card.txt");
+      if !idpath.is_file() { continue };
+      if read_to_string(idpath)?.trim() == kid {
+        self.enqueue_path(&subdir.file_name().into_string().unwrap())?;
+        return Ok(true);
+      }
+    }
+    return Ok(false);
   }
 
   fn action_play(&mut self, config: &config::Action) -> Result<bool> {

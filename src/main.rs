@@ -39,8 +39,13 @@ async fn main() -> Result<()> {
               Ok(false) => println!("Action with id {} found but not handled", kid),
               Err(e) => println!("Action with id {} error: {}", kid, e)
             }
+          // else see if it can be found in the music folder
           } else {
-            println!("Action not found for id {}", kid);
+            match music.perform_by_kid(&kid) {
+              Ok(true) => (),
+              Ok(false) => println!("Action not found for id {}", kid),
+              Err(e) => println!("Action with id {} error: {}", kid, e)
+            }
           }
         }
         Some(Err(e)) => {

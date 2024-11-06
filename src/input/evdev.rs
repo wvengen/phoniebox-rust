@@ -24,7 +24,8 @@ pub struct Evdev {
 
 impl Evdev {
   pub fn open(config: &config::Input) -> Result<Self> {
-    let device = Device::open(&config.path)?;
+    let mut device = Device::open(&config.path)?;
+    device.grab()?;
 
     println!(
         "Opened input device \"{}\".",

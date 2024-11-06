@@ -1,5 +1,6 @@
 use std::pin::Pin;
 use std::task::{Context, Poll};
+use std::time::{Duration, SystemTime};
 
 use anyhow::Result;
 use evdev::{Device, EventSummary, EventStream, KeyCode };
@@ -15,7 +16,10 @@ const DIGITS: [KeyCode; 16] = [
 
 pub struct Evdev {
   stream: EventStream,
-  kid: Kid
+  kid: Kid,
+  last_kid: Kid,
+  last_at: SystemTime,
+  rescan_delay: Duration // TODO Option<Duration>
 }
 
 impl Evdev {
@@ -28,7 +32,13 @@ impl Evdev {
     );
 
     let stream = device.into_event_stream()?;
-    return Ok(Self { stream, kid: Kid::new() });
+    return Ok(Self {
+      stream,
+      kid: Kid::new(),
+      last_kid: Kid::new(),
+      last_at: SystemTime::now(),
+      rescan_delay: Duration::from_millis(500) // TODO from config
+    });
   }
 }
 
@@ -42,9 +52,18 @@ impl Stream for Evdev {
         // Only handle pressed key events.
         match ev.destructure() {
           EventSummary::Key(_, KeyCode::KEY_ENTER, 1) => {
-            let kid = _self.kid.clone();
-            _self.kid.clear();
-            return Poll::Ready(Some(Ok(kid)));
+            // some devices keep sending the code when a card is present
+            // require a period when this card was not detected for a new message
+            if _self.kid != _self.last_kid || _self.last_at.elapsed()? > _self.rescan_delay {
+              _self.last_kid = _self.kid.clone();
+              _self.last_at = SystemTime::now();
+              _self.kid.clear();
+              return Poll::Ready(Some(Ok(_self.last_kid.clone())));
+            } else {
+              // ignore event, but register time
+              _self.last_at = SystemTime::now();
+              _self.kid.clear();
+            }
           }
           EventSummary::Key(_, key, 1) => {
             if let Some(digit) = DIGITS.iter().position(|&k| k == key) {

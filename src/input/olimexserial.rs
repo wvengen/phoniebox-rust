@@ -12,6 +12,7 @@ use crate::input::Kid;
 
 pub struct OlimexSerial {
   stream: tokio_serial::SerialStream,
+  kid: Option<Kid>,
   last_kid: Kid,
   last_at: SystemTime,
   rescan_delay: Duration // TODO Option<Duration>
@@ -24,6 +25,7 @@ impl OlimexSerial {
     let rescan_delay = config.rescan_delay.unwrap_or(scan_interval + 100);
     let mut _self = Self {
       stream,
+      kid: None,
       last_kid: Kid::new(),
       last_at: SystemTime::now(),
       rescan_delay: Duration::from_millis(rescan_delay.into())
@@ -78,26 +80,34 @@ impl Stream for OlimexSerial {
     let stream = Pin::new(&mut _self.stream);
     // it's a bit dumb to create a readbuf each time, but I couldn't figure out how to
     // put both the ReadBuf _and_ its permanently borrowed buffer into the OlimexSerial struct
-    let mut buffer = vec![0u8; 128];
+    let mut buffer = vec![0u8; 64];
     let mut readbuf = ReadBuf::new(&mut buffer);
     match stream.poll_read(cx, &mut readbuf) {
       Poll::Ready(Ok(_)) => {
         if let Ok(data) = String::from_utf8(readbuf.initialized().to_vec()) {
-          let data = data.trim_end_matches('\0').trim();
-          if let Some(data) = data.strip_suffix(">") {
-            if let Some(data) = data.strip_prefix("-") {
-              let kid = data.trim().to_ascii_lowercase().to_string();
-              // yes, we have a scan
-              // this device keeps sending the code when a card is present
-              // require a period when this card was not detected for a new message
-              if kid != _self.last_kid || _self.last_at.elapsed()? > _self.rescan_delay {
-                _self.last_kid = kid.clone();
-                _self.last_at = SystemTime::now();
-                return Poll::Ready(Some(Ok(kid)));
-              } else {
-                // ignore event, but register time
-                _self.last_at = SystemTime::now();
+          let data = data.trim_end_matches('\0');
+          for char in data.chars() {
+            if char == '\r' || char == '\n' {
+              if let Some(kid) = &mut _self.kid {
+                // scan id receiving, and end of line: it is complete
+                if *kid != _self.last_kid || _self.last_at.elapsed()? > _self.rescan_delay {
+                  _self.last_kid = kid.clone();
+                  _self.last_at = SystemTime::now();
+                  let new_kid = kid.clone().to_lowercase();
+                  _self.kid = None;
+                  return Poll::Ready(Some(Ok(new_kid)));
+                } else {
+                  // ignore event, but register time
+                  _self.last_at = SystemTime::now();
+                  _self.kid = None;
+                }
               }
+            } else if let Some(kid) = &mut _self.kid {
+              // scan id receiving: add character
+              kid.push(char);
+            } else if char == '-' {
+              // new scan starting
+              _self.kid = Some(Kid::new());
             }
           }
         }

@@ -33,7 +33,9 @@ impl Music {
       let idpath = subdir.path().join("card.txt");
       if !idpath.is_file() { continue };
       if read_to_string(idpath)?.trim() == kid {
+        self.sink.stop();
         self.enqueue_path(&subdir.file_name().into_string().unwrap())?;
+        self.sink.play();
         return Ok(true);
       }
     }

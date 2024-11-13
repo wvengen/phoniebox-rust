@@ -1,10 +1,8 @@
-use std::pin::Pin;
-use std::task::{Context, Poll};
 use std::time::{Duration, SystemTime};
 
 use anyhow::Result;
-use evdev::{Device, EventSummary, EventStream, KeyCode };
-use futures::Stream;
+use evdev::{Device, EventSummary, KeyCode};
+use tokio::sync::mpsc::Receiver;
 
 use crate::config;
 use crate::input::Kid;
@@ -14,71 +12,49 @@ const DIGITS: [KeyCode; 16] = [
   KeyCode::KEY_A, KeyCode::KEY_B, KeyCode::KEY_C, KeyCode::KEY_D, KeyCode::KEY_E, KeyCode::KEY_F
 ];
 
-pub struct Evdev {
-  stream: EventStream,
-  kid: Kid,
-  last_kid: Kid,
-  last_at: SystemTime,
-  rescan_delay: Duration // TODO Option<Duration>
-}
+pub fn open(config: &config::Input) -> Result<Receiver<Result<Kid>>> {
+  let mut device = Device::open(&config.path)?;
+  if config.grab.unwrap_or(false) { device.grab()?; }
 
-impl Evdev {
-  pub fn open(config: &config::Input) -> Result<Self> {
-    let mut device = Device::open(&config.path)?;
-    if config.grab.unwrap_or(false) { device.grab()?; }
+  println!(
+      "Opened input device \"{}\".",
+      device.name().unwrap_or("unnamed device")
+  );
 
-    println!(
-        "Opened input device \"{}\".",
-        device.name().unwrap_or("unnamed device")
-    );
+  let rescan_delay = Duration::from_millis(config.rescan_delay.unwrap_or(500).into());
 
-    let stream = device.into_event_stream()?;
-    return Ok(Self {
-      stream,
-      kid: Kid::new(),
-      last_kid: Kid::new(),
-      last_at: SystemTime::now(),
-      rescan_delay: Duration::from_millis(config.rescan_delay.unwrap_or(500).into())
-    });
-  }
-}
-
-impl Stream for Evdev {
-  type Item = Result<Kid>;
-
-  fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
-    let _self = self.get_mut();
-    match _self.stream.poll_event(cx) {
-      Poll::Ready(Ok(ev)) => {
-        // Only handle pressed key events.
-        match ev.destructure() {
-          EventSummary::Key(_, KeyCode::KEY_ENTER, 1) => {
-            // some devices keep sending the code when a card is present
-            // require a period when this card was not detected for a new message
-            if _self.kid != _self.last_kid || _self.last_at.elapsed()? > _self.rescan_delay {
-              _self.last_kid = _self.kid.clone();
-              _self.last_at = SystemTime::now();
-              _self.kid.clear();
-              return Poll::Ready(Some(Ok(_self.last_kid.clone())));
-            } else {
-              // ignore event, but register time
-              _self.last_at = SystemTime::now();
-              _self.kid.clear();
+  let mut stream = device.into_event_stream()?;
+  let (tx, rx) = tokio::sync::mpsc::channel::<Result<Kid>>(10);
+  tokio::spawn(async move {
+    let mut kid = String::new();
+    let mut last_kid = String::new();
+    let mut last_at = SystemTime::now();
+    loop {
+      match stream.next_event().await {
+        Ok(event) => {
+          match event.destructure() {
+            EventSummary::Key(_, KeyCode::KEY_ENTER, 1) => {
+              if kid != last_kid || last_at.elapsed().unwrap_or(rescan_delay) >= rescan_delay {
+                last_kid = kid.clone();
+                let _ = tx.send(Ok(kid.clone())).await;
+              }
+              last_at = SystemTime::now();
+              kid.clear();
             }
-          }
-          EventSummary::Key(_, key, 1) => {
-            if let Some(digit) = DIGITS.iter().position(|&k| k == key) {
-              _self.kid.push(char::from_digit(digit as u32, 16).unwrap());
+            evdev::EventSummary::Key(_, key, 1) => {
+              if let Some(digit) = DIGITS.iter().position(|&k| k == key) {
+                kid.push(char::from_digit(digit as u32, 16).unwrap());
+              }
             }
+            _ => ()
           }
-          _ => ()
+        },
+        Err(e) => {
+          let _ = tx.send(Err(e.into())).await;
         }
-        // poll again
-        cx.waker().wake_by_ref();
-        Poll::Pending
-      },
-      Poll::Ready(Err(e)) => Poll::Ready(Some(Err(e.into()))),
-      Poll::Pending => Poll::Pending
+      }
     }
-  }
+  });
+
+  Ok(rx)
 }

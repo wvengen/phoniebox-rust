@@ -2,19 +2,10 @@ mod input;
 pub use input::Kid;
 
 #[cfg(feature = "evdev")]
-mod evdev;
-#[cfg(feature = "evdev")]
-pub use evdev::Evdev;
-
+pub mod evdev;
 #[cfg(feature = "pn532")]
-mod pn532serial;
-#[cfg(feature = "pn532")]
-pub use pn532serial::Pn532Serial;
-
+pub mod pn532serial;
 #[cfg(feature = "serialport")]
-mod olimexserial;
-#[cfg(feature = "serialport")]
-pub use olimexserial::OlimexSerial;
+pub mod olimexserial;
 
-mod input_kind;
-pub use input_kind::InputKind;
+pub mod input_kind;

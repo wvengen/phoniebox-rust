@@ -24,6 +24,8 @@ futures = { version = "0.3.31" }
 rodio = { version = "0.19.0", default-features = false, features = ["symphonia-all"] }
 hex = { version = "0.4.3" }
 
+async-stream = { version = "0.3.6" }
+
 bluer = { version = "0.17.3", features = ["bluetoothd", "id", "l2cap"], optional = true }
 evdev = { git = "https://github.com/emberian/evdev.git", rev = "b01ca2a", features = ["tokio"], optional = true } # unreleased arm compile fix
 pn532 = { version = "0.4.0", features = ["std"], optional = true }

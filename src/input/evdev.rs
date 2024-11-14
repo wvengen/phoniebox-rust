@@ -34,12 +34,14 @@ pub fn open(config: &config::Input) -> Result<Receiver<Result<Kid>>> {
         Ok(event) => {
           match event.destructure() {
             EventSummary::Key(_, KeyCode::KEY_ENTER, 1) => {
-              if kid != last_kid || last_at.elapsed().unwrap_or(rescan_delay) >= rescan_delay {
-                last_kid = kid.clone();
-                let _ = tx.send(Ok(kid.clone())).await;
+              if !kid.is_empty() {
+                if kid != last_kid || last_at.elapsed().unwrap_or(rescan_delay) >= rescan_delay {
+                  last_kid = kid.clone();
+                  let _ = tx.send(Ok(kid.clone())).await;
+                }
+                last_at = SystemTime::now();
+                kid.clear();
               }
-              last_at = SystemTime::now();
-              kid.clear();
             }
             evdev::EventSummary::Key(_, key, 1) => {
               if let Some(digit) = DIGITS.iter().position(|&k| k == key) {

@@ -12,11 +12,26 @@ path = "music"
 # Input device, this could be a barcode scanner.
 [input.keyboard]
 kind = "evdev"
-path = "/dev/input/event3" # this is a keyboard, for testing
+path = "/dev/input/event12"
+#grab = true # uncomment to grab events, useful when this is not your main keyboard
 
-# RFID
+# https://www.olimex.com/Products/Modules/RFID/MOD-RFID1356MIFARE/
 [input.reader]
-kind = "pn532serial"
-path = "/dev/ttyS31"
-serial_timeout = 10
+kind = "olimexserial"
+path = "/dev/ttyACM0"
 
+# Actions
+[actions]
+actions = [
+  # clear the play queue and stop playing
+  { id = "12345678", action = "stop" },
+  # play a folder in the music folder
+  { id = "11111111", action = "play", path = "A cool album" },
+  # play a specific file
+  { id = "22222222", action = "play", path = "A cool album/10. Finale.flac" },
+  # shell command: turn on bluetooth, and connect to an external speaker
+  { id = "33333333", action = "exec", cmd = "bluetoothctl power on && sleep 0.5 && bluetoothctl connect 01:23:45:67:89:ab" },
+  # shell command: turn off bluetooth, select specific audio output (Raspberry Pi Audio Zero speaker)
+  { id = "44444444", action = "exec", cmd = "bluetoothctl power off; amixer -qD hw:0 cset name='Headphone Switch' 0; amixer -qD hw:0 cset name='Lineout Switch' 1" }
+  # note that you can also put a card id in the file `card.txt` inside a music folder to play the album
+]

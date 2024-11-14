@@ -22,7 +22,10 @@ async fn main() -> Result<()> {
   }
 
   // actors
-  let mut music = actor::Music::open(&config.media);
+  let mut actors: Vec<Box<dyn actor::Actor>> = vec![
+    Box::new(actor::Music::open(&config.media)),
+    Box::new(actor::Exec::open())
+  ];
 
   loop {
     match rx.next().await {
@@ -32,17 +35,27 @@ async fn main() -> Result<()> {
 
         // locate kid in actions
         if let Some(action) = config.actions.actions.iter().find(|action| { action.id == kid }) {
-          match music.perform(action) {
-            Ok(true) => (),
-            Ok(false) => println!("Action with id {} found but not handled", kid),
-            Err(e) => println!("Action with id {} error: {}", kid, e)
+          let mut handled = false;
+          for actor in actors.iter_mut() {
+            match actor.perform(action) {
+              Ok(actor_handled) => { handled |= actor_handled; }
+              Err(e) => { println!("Action with id {} error: {}", kid, e); }
+            }
           }
-        // else see if it can be found in the music folder
+          if !handled {
+            println!("Action with id {} found but not handled", kid);
+          }
+        // else see if we can find action by kid (e.g. file in music folder)
         } else {
-          match music.perform_by_kid(&kid) {
-            Ok(true) => (),
-            Ok(false) => println!("Action not found for id {}", kid),
-            Err(e) => println!("Action with id {} error: {}", kid, e)
+          let mut handled = false;
+          for actor in actors.iter_mut() {
+            match actor.perform_by_kid(&kid) {
+              Ok(actor_handled) => { handled |= actor_handled; }
+              Err(e) => { println!("Action with id {} error: {}", kid, e); }
+            }
+          }
+          if !handled {
+            println!("Action not found for id {}", kid);
           }
         }
       }

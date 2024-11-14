@@ -41,7 +41,8 @@ pub struct Actions {
 pub struct Action {
   pub id: Kid,
   pub action: String,
-  pub path: Option<String>
+  pub path: Option<String>,
+  pub cmd: Option<String>
 }
 
 pub fn load_config(path: &Path) -> Result<Config> {

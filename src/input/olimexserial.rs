@@ -1,7 +1,6 @@
 use anyhow::Result;
-use serialport::SerialPort;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio_serial::{self, SerialPortBuilderExt, SerialStream};
+use tokio_serial::{self, SerialPort, SerialPortBuilderExt, SerialStream};
 use tokio::sync::mpsc::Receiver;
 use std::time::{Duration, SystemTime};
 

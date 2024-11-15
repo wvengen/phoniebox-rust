@@ -3,9 +3,9 @@ pub use input::Kid;
 
 #[cfg(feature = "evdev")]
 pub mod evdev;
-#[cfg(feature = "pn532")]
-pub mod pn532serial;
-#[cfg(feature = "serialport")]
+#[cfg(feature = "olimexserial")]
 pub mod olimexserial;
+#[cfg(feature = "pn532serial")]
+pub mod pn532serial;
 
 pub mod input_kind;

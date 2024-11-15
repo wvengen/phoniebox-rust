@@ -24,9 +24,9 @@ pub struct Media {
 pub enum Input {
   #[cfg(feature = "evdev")]
   Evdev(InputEvdev),
-  #[cfg(feature = "serialport")]
+  #[cfg(feature = "olimexserial")]
   OlimexSerial(InputOlimexSerial),
-  #[cfg(feature = "pn532")]
+  #[cfg(feature = "pn532serial")]
   Pn532Serial(InputPn532Serial)
 }
 
@@ -38,7 +38,7 @@ pub struct InputEvdev {
   pub grab: Option<bool>
 }
 
-#[cfg(feature = "serialport")]
+#[cfg(feature = "olimexserial")]
 #[derive(Deserialize)]
 pub struct InputOlimexSerial {
   pub path: String,
@@ -47,7 +47,7 @@ pub struct InputOlimexSerial {
   pub rescan_delay: Option<u16>
 }
 
-#[cfg(feature = "pn532")]
+#[cfg(feature = "pn532serial")]
 #[derive(Deserialize)]
 pub struct InputPn532Serial {
   pub path: String,

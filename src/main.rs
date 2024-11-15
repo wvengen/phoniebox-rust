@@ -30,7 +30,7 @@ async fn main() -> Result<()> {
   loop {
     match rx.next().await {
       Some((dev, Ok(kid))) => {
-        println!("\nevent from {}: id {}", dev, kid);
+        println!("\nEvent from {} with id {}", dev, kid);
         if kid.is_empty() { continue; }
 
         // locate kid in actions
@@ -66,7 +66,6 @@ async fn main() -> Result<()> {
         println!("Received input event none"); // unexpected?
       }
     }
-    println!("Main loop again");
   }
 }
 

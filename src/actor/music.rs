@@ -49,7 +49,6 @@ impl Actor for Music {
 
 impl Music {
   fn action_play(&mut self, config: &config::Action) -> Result<bool> {
-    println!("music play {:?}", config.path);
     if let Some(path) = &config.path {
       self.sink.stop();
       self.enqueue_path(&path)?;

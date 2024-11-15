@@ -20,16 +20,38 @@ pub struct Media {
 }
 
 #[derive(Deserialize)]
-pub struct Input {
-  pub kind: String, // TODO try to use type here
+#[serde(rename_all = "lowercase", tag = "type")]
+pub enum Input {
+  #[cfg(feature = "evdev")]
+  Evdev(InputEvdev),
+  #[cfg(feature = "serialport")]
+  OlimexSerial(InputOlimexSerial),
+  #[cfg(feature = "pn532")]
+  Pn532Serial(InputPn532Serial)
+}
+
+#[cfg(feature = "evdev")]
+#[derive(Deserialize)]
+pub struct InputEvdev {
   pub path: String,
   pub rescan_delay: Option<u16>,
-  #[warn(dead_code)] // only used with evdev feature
-  pub grab: Option<bool>,
-  #[warn(dead_code)] // only used with serialport feature
+  pub grab: Option<bool>
+}
+
+#[cfg(feature = "serialport")]
+#[derive(Deserialize)]
+pub struct InputOlimexSerial {
+  pub path: String,
   pub serial_timeout: Option<u64>,
-  #[warn(dead_code)] // only used with olimexserial feature
   pub scan_interval: Option<u16>,
+  pub rescan_delay: Option<u16>
+}
+
+#[cfg(feature = "pn532")]
+#[derive(Deserialize)]
+pub struct InputPn532Serial {
+  pub path: String,
+  pub serial_timeout: Option<u64>
 }
 
 #[derive(Deserialize)]

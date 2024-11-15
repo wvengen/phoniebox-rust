@@ -12,7 +12,7 @@ const DIGITS: [KeyCode; 16] = [
   KeyCode::KEY_A, KeyCode::KEY_B, KeyCode::KEY_C, KeyCode::KEY_D, KeyCode::KEY_E, KeyCode::KEY_F
 ];
 
-pub fn open(config: &config::Input) -> Result<Receiver<Result<Kid>>> {
+pub fn open(config: &config::InputEvdev) -> Result<Receiver<Result<Kid>>> {
   let mut device = Device::open(&config.path)?;
   if config.grab.unwrap_or(false) { device.grab()?; }
 

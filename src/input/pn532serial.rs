@@ -7,7 +7,7 @@ use std::time::Duration;
 use crate::config;
 use crate::input::Kid;
 
-pub async fn open(config: &config::Input) -> Result<Receiver<Result<Kid>>> {
+pub async fn open(config: &config::InputPn532Serial) -> Result<Receiver<Result<Kid>>> {
   let timeout = config.serial_timeout.unwrap_or(50);
   let serial = serialport::new(&config.path, 115200)
     .timeout(Duration::from_millis(timeout))

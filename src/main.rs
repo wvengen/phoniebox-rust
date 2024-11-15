@@ -17,7 +17,7 @@ async fn main() -> Result<()> {
   // inputs
   let mut rx = tokio_stream::StreamMap::new();
   for (name, input_config)in config.input {
-    let input_rx = input::input_kind::open(&input_config.kind, &input_config).await?;
+    let input_rx = input::input_kind::open(&input_config).await?;
     rx.insert(name, channel_to_stream(input_rx));
   }
 

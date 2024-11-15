@@ -12,7 +12,7 @@ use crate::input::Kid;
 // - https://github.com/berkowski/tokio-serial/blob/master/examples/
 // - https://www.reddit.com/r/rust/comments/176qrkz/comment/k4pn9t7/
 
-pub async fn open(config: &config::Input) -> Result<Receiver<Result<Kid>>> {
+pub async fn open(config: &config::InputOlimexSerial) -> Result<Receiver<Result<Kid>>> {
   let mut stream = tokio_serial::new(&config.path, 38400).open_native_async()?;
   let scan_interval = config.scan_interval.unwrap_or(500);
   let rescan_delay = Duration::from_millis(config.rescan_delay.unwrap_or(scan_interval + 100).into());

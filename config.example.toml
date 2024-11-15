@@ -11,13 +11,13 @@ path = "music"
 
 # Input device, this could be a barcode scanner.
 [input.keyboard]
-kind = "evdev"
+type = "evdev"
 path = "/dev/input/event12"
 #grab = true # uncomment to grab events, useful when this is not your main keyboard
 
 # https://www.olimex.com/Products/Modules/RFID/MOD-RFID1356MIFARE/
 [input.reader]
-kind = "olimexserial"
+type = "olimexserial"
 path = "/dev/ttyACM0"
 
 # Actions

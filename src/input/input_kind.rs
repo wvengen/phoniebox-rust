@@ -1,17 +1,16 @@
-use anyhow::{anyhow, Result};
+use anyhow::Result;
 use tokio::sync::mpsc::Receiver;
 
 use crate::input::{self, Kid};
 use crate::config;
 
-pub async fn open(name: &str, config: &config::Input) -> Result<Receiver<Result<Kid>>> {
-  match name {
+pub async fn open(config: &config::Input) -> Result<Receiver<Result<Kid>>> {
+  match config {
     #[cfg(feature = "evdev")]
-    "evdev" => input::evdev::open(config),
+    config::Input::Evdev(config) => input::evdev::open(config),
     #[cfg(feature = "pn532")]
-    "pn532serial" => input::pn532serial::open(config).await,
+    config::Input::Pn532Serial(config) => input::pn532serial::open(config).await,
     #[cfg(feature = "serialport")]
-    "olimexserial" => input::olimexserial::open(config).await,
-    _ => Err(anyhow!("unknown input kind")) // TODO proper error
+    config::Input::OlimexSerial(config) => input::olimexserial::open(config).await
   }
 }

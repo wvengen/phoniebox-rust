@@ -44,7 +44,7 @@ pub async fn open(config: &config::InputOlimexSerial) -> Result<Receiver<Result<
                   // scan id receiving, and end of line: it is complete
                   if cur_kid != last_kid || last_at.elapsed().unwrap_or(rescan_delay) >= rescan_delay {
                     last_kid = cur_kid.clone();
-                    let _ = tx.send(Ok(cur_kid.clone())).await;
+                    let _ = tx.send(Ok(cur_kid.to_lowercase())).await;
                   }
                   last_at = SystemTime::now();
                   kid = None;

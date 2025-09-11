@@ -16,14 +16,14 @@ impl Exec {
 
 impl Actor for Exec {
   // Perform action
-  fn perform(&mut self, action: &config::Action) -> Result<bool> {
+  async fn perform(&mut self, action: &config::Action) -> Result<bool> {
     match action.action.as_str() {
       "exec" => self.action_exec(&action),
       _ => Ok(false)
     }
   }
 
-  fn perform_by_kid(&mut self, _: &Kid) -> Result<bool> {
+  async fn perform_by_kid(&mut self, _: &Kid) -> Result<bool> {
     Ok(false) // not used here
   }
 }

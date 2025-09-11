@@ -64,6 +64,7 @@ pub struct Action {
   pub id: Kid,
   pub action: String,
   pub path: Option<String>,
+  pub url: Option<String>,
   pub cmd: Option<String>
 }
 

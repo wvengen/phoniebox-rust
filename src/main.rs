@@ -8,6 +8,7 @@ mod cli;
 mod input;
 mod config;
 mod actor;
+use actor::Actor;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -22,9 +23,9 @@ async fn main() -> Result<()> {
   }
 
   // actors
-  let mut actors: Vec<Box<dyn actor::Actor>> = vec![
-    Box::new(actor::Music::open(&config.media)),
-    Box::new(actor::Exec::open())
+  let mut actors: Vec<actor::ActorEnum> = vec![
+    actor::ActorEnum::Music(actor::Music::open(&config.media)),
+    actor::ActorEnum::Exec(actor::Exec::open()),
   ];
 
   loop {
@@ -37,7 +38,7 @@ async fn main() -> Result<()> {
         if let Some(action) = config.actions.actions.iter().find(|action| { action.id == kid }) {
           let mut handled = false;
           for actor in actors.iter_mut() {
-            match actor.perform(action) {
+            match actor.perform(action).await {
               Ok(actor_handled) => { handled |= actor_handled; }
               Err(e) => { println!("Action with id {} error: {}", kid, e); }
             }
@@ -49,7 +50,7 @@ async fn main() -> Result<()> {
         } else {
           let mut handled = false;
           for actor in actors.iter_mut() {
-            match actor.perform_by_kid(&kid) {
+            match actor.perform_by_kid(&kid).await {
               Ok(actor_handled) => { handled |= actor_handled; }
               Err(e) => { println!("Action with id {} error: {}", kid, e); }
             }

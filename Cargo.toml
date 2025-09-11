@@ -9,9 +9,10 @@ license = "MIT"
 
 [features]
 default = ["all"]
+http = ["stream-download"]
 olimexserial = ["dep:tokio-serial"]
 pn532serial = ["dep:pn532", "dep:serialport"]
-all = ["evdev", "olimexserial", "pn532serial"]
+all = ["evdev", "olimexserial", "pn532serial", "http", "rss"]
 
 [dependencies]
 anyhow = { version = "1.0" }
@@ -19,17 +20,18 @@ clap = { version = "4.5.20", features = ["derive"] }
 toml = { version = "0.8.19" }
 indexmap = { version = "2.1.6", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
-tokio = { version = "1.41.0", features = ["rt-multi-thread", "macros", "io-util"] }
-tokio-stream = { version = "0.1.16" }
+tokio = { version = "1.47", features = ["rt-multi-thread", "macros", "io-util"] }
+tokio-stream = { version = "0.1.17" }
 async-stream = { version = "0.3.6" }
 futures = { version = "0.3.31" }
 rodio = { version = "0.19.0", default-features = false, features = ["symphonia-all"] }
 hex = { version = "0.4.3" }
-
-evdev = { git = "https://github.com/emberian/evdev.git", rev = "b01ca2a", features = ["tokio"], optional = true } # unreleased arm compile fix
+evdev = { version = "0.13.1", features = ["tokio"], optional = true }
 pn532 = { version = "0.4.0", features = ["std"], optional = true }
-serialport = { version = "4.6.0", optional = true }
-tokio-serial = { version = "5.4.1", optional = true }
+serialport = { version = "4.7", optional = true }
+tokio-serial = { version = "5.4", optional = true }
+stream-download = { version = "0.22.4", features = ["reqwest-rustls", "async-read"], optional = true }
+rss = { version = "2.0", optional = true }
 
 [workspace.metadata.cross.target.aarch64-unknown-linux-gnu]
 pre-build = [

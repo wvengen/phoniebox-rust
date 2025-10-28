@@ -1,0 +1,10 @@
+[Unit]
+Description=Phoniebox Rust
+
+[Service]
+ExecStart=%h/phoniebox-rust -c config.toml
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,5 +1,5 @@
 #
-# Phoniebox Rust configuration example
+# phoniebox-rust configuration example
 #
 
 # Where the music can be found.
@@ -7,18 +7,39 @@
 path = "music"
 
 # Input devices.
-# Each input gets its own section, you can pick the name after "input." here.
+# Each input gets its own section, you can pick any (sane) name after "input." here.
 
 # Input device, this could be a barcode scanner.
 [input.keyboard]
 type = "evdev"
 path = "/dev/input/event12"
-#grab = true # uncomment to grab events, useful when this is not your main keyboard
+#grab = true # uncomment to grab events, useful when this is not your main keyboard (default false)
+# rescan delay: time between two card scans with the same number to consider it a new scan.
+#   when you keep a card in front of the reader, you would usually want to act on it once,
+#   then a value like 500 milliseconds makes sense. If you want repeated scans, you can
+#   set this to 0.
+#rescan_delay = 500 # milliseconds (default 500)
 
 # https://www.olimex.com/Products/Modules/RFID/MOD-RFID1356MIFARE/
 [input.reader]
 type = "olimexserial"
 path = "/dev/ttyACM0"
+# serial timeout: if no response is received within this timeframe, assume the device is absent
+#serial_timeout = 50 # milliseconds (default 50)
+# scan interval: time between each subsequent scan
+#scan_interval = 500 # milliseconds (default 500, which is read twice a second)
+# rescan delay: time between two card scans with the same number to consider it a new scan.
+#   When you keep a card in front of the reader, you would usually want to act on it once;
+#   then make rescan delay a bit more than scan interval. If you want repeated scans, you
+#   can set this to 0.
+#rescan_delay = 600 # milliseconds (default 600)
+
+# PN532 is implemented, but untested
+#[input.pn532]
+#type = "pn532serial"
+#path = "/dev/ttyUSB0"
+## serial timeout: if no response is received within this timeframe, assume the device is absent
+##serial_timeout = 50 # milliseconds (default 50)
 
 # Actions
 [actions]
@@ -30,10 +51,14 @@ actions = [
   # play a specific file
   { id = "22222222", action = "play", path = "A cool album/10. Finale.flac" },
   # play a stream
-  { id = "33333333", action = "play", url = "http://example.com/example.mp3" }
+  { id = "33333333", action = "play", url = "http://example.com/example.mp3" },
+  # play the first entry of a podcast (which would generally be the last episode)
+  { id = "44444444", action = "play", url = "https://example.com/podcast/feed.xml" },
   # shell command: turn on bluetooth, and connect to an external speaker
-  { id = "44444444", action = "exec", cmd = "bluetoothctl power on && sleep 0.5 && bluetoothctl connect 01:23:45:67:89:ab" },
-  # shell command: turn off bluetooth, select specific audio output (Raspberry Pi Audio Zero speaker)
-  { id = "55555555", action = "exec", cmd = "bluetoothctl power off; amixer -qD hw:0 cset name='Headphone Switch' 0; amixer -qD hw:0 cset name='Lineout Switch' 1" }
+  { id = "55555555", action = "exec", cmd = "bluetoothctl power on && sleep 0.5 && bluetoothctl connect 01:23:45:67:89:ab" },
+  # shell command: use RPi Zero Codec Speaker as audio output
+  { id = "66666666", action = "exec", cmd = "bluetoothctl power off; amixer -qD hw:0 cset name='Headphone Switch' 0; amixer -qD hw:0 sset Lineout 22" },
+  # shell command: use RPi Zero Codec Line-out as audio output
+  { id = "77777777", action = "exec", cmd = "bluetoothctl power off; amixer -qD hw:0 cset name='Headphone Switch' 1; amixer -qD hw:0 sset Lineout 0" },
   # note that you can also put a card id in the file `card.txt` inside a music folder to play the album
 ]
